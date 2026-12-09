@@ -71,6 +71,15 @@ placa reconhece o próprio bitstream e é achada pelo nome. Ver `docs/NOVA-PLACA
 | `docs/` | documentação técnica (abaixo) |
 | raiz | `morphe-up.sh` (prepara a placa), `deploy.sh` (envia o servidor), `instala-quartus.sh` (Quartus 20.1 para todas as contas de um computador), `instala-morphe.sh` (o aplicativo em `/opt/morphe`), `atualizar.sh` e `atualizar-lab.sh` (atualizam as instalações), `placas.conf` (as placas do laboratório) |
 
+## Roteiros e manual de uso
+
+| documento | assunto |
+|---|---|
+| [`docs/MANUAL-DE-USO.md`](docs/MANUAL-DE-USO.md) ([PDF](docs/MANUAL-DE-USO.pdf)) | abrir, escolher a placa, cada janela, problemas comuns |
+| [Roteiro 1 — A FFT na FPGA](docs/roteiros/roteiro-1-fft.md) ([PDF](docs/roteiros/roteiro-1-fft.pdf)) | espectro, vazamento, comparação com o NumPy |
+| [Roteiro 2 — Capturar um sinal real pelo ADC](docs/roteiros/roteiro-2-adc.md) ([PDF](docs/roteiros/roteiro-2-adc.pdf)) | ligação do gerador, captura, ENOB, aliasing |
+| `docs/roteiro-modulo/` | criar um bloco próprio (somador) e ligá-lo à plataforma |
+
 ## Documentação
 
 | arquivo | assunto |
@@ -85,13 +94,19 @@ placa reconhece o próprio bitstream e é achada pelo nome. Ver `docs/NOVA-PLACA
 
 ## Estado
 
-O código desta branch (Verilog, Platform Designer, servidor e aplicativo) tem só o ADC
-e a FFT. O servidor foi compilado para ARM sem avisos, e o aplicativo e o `morphe_ping`
-foram testados contra um servidor falso. **Falta na estação:** gerar o sistema,
-compilar o bitstream novo, gravar e testar na placa — ver `docs/COMPILAR.md`. Até lá, o
-`.sof` versionado é o da versão completa, que também serve: o ADC e a FFT estão nos
-mesmos endereços.
+Compilada e validada na placa: o bitstream desta branch é um build próprio, de
+27/10/2026 (sysid 1793120442), **diferente** do da versão completa. Bitstream e servidor
+precisam ser os desta branch: o servidor confere a assinatura e recusa o ADC com outro
+bitstream. Para devolver uma placa a esta versão (por exemplo, depois de um grupo testar o
+próprio módulo):
 
-Depois da compilação, `./gera_proveniencia.sh` cria o `PROVENIENCIA.sha256`, e
-`sha256sum -c PROVENIENCIA.sha256` passa a conferir que as fontes e o bitstream de um
-clone são os validados na placa.
+```bash
+./morphe-up.sh --board <nome> --deploy
+```
+
+Medido na placa 1 em 08/12/2026: FFT de 1024 pontos em 29,3 ms de ida e volta, com
+relação sinal-erro de 92,7 a 93,3 dB contra o NumPy; captura de 1024 amostras do ADC em
+12,5 ms; captura contínua a 200 kHz sem perda.
+
+`sha256sum -c PROVENIENCIA.sha256` confere que as fontes e o bitstream de um clone são os
+validados na placa.
