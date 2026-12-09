@@ -16,6 +16,26 @@ Plataforma: Morphe (TCC de Carlos Valadão) · DE1-SoC · Fork: `nicassiosantos/
 
 ---
 
+## 26/11 e 08/12/2026 — Coleta final na placa 1; roteiros de operação e manual de uso
+
+**Coleta final**, automatizada com scripts, no LABPS-47722 (cabo da placa 1). Tempos de ida
+e volta, 20 repetições: FFT 1024 = 29,3 ms (92,7–93,3 dB contra o NumPy); IFFT 1024 =
+31,1 ms (92,7–93,2 dB); FFT de 8192 em quatro passos = 0,24 s (92,9 dB); IIR de 11 seções =
+15,8 ms, bit a bit com o modelo; convolução e FIR (x = 1024, h = 64) = 220 ms, erro ≤ 0,5
+LSB (a FPGA sempre faz 1024 × 1024); captura do ADC de 1024 amostras = 12,5 ms; codec com
+IIR ao vivo bit a bit; concorrência 32/32 respostas certas. Cenário A contado pelo
+procedimento: **40 → 8 passos**. Sete falhas provocadas (RU-10): quatro mensagens ainda não
+apontam a causa. 17 prints do aplicativo e 8 figuras do `gerar_figuras.py`.
+
+Achados: a placa 1 estava com um servidor de um build local (16/11, depois outro de 04/12),
+e por isso sem ADC para a turma; voltou à adc-fft com `--deploy`. O `morphe_export.py`
+falhava no Tk 8.6 (`Tcl_Obj` em `int()`): corrigido no `cget`. O README da adc-fft dizia
+que o `.sof` versionado era o da completa: corrigido.
+
+**09/12:** roteiros de operação em `docs/roteiros/` (FFT, ADC, filtros), `MANUAL-DE-USO.md`
+e README reescrito; PDFs gerados por `docs/roteiros/gera_pdf.py` (Markdown → HTML →
+navegador). Os roteiros de FFT e ADC e o manual de uso também foram para a adc-fft.
+
 ## 10/11/2026 — Roteiro do somador e "como funciona" na Área de Trabalho dos alunos; trabalho sem placa
 
 **Material à mostra nos PCs.** O roteiro do somador (`roteiro-modulo.pdf`) só existia

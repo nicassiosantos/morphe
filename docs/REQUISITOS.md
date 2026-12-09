@@ -61,15 +61,15 @@ Os requisitos de usabilidade abaixo saem desses números e desses sete pontos.
 | **RU-07** | A placa funciona **junto de qualquer PC, em qualquer ponto de rede** | uma placa por PC, sem passar pela estação | levar a placa a outro PC e ponto de rede | **atendido** 27/10 (placa 2, app do aluno gravou e ADC+FFT ok) |
 | **RU-08** | Todo resultado da placa aparece **ao lado da referência em software**, com o erro medido | objetivo geral; critério numérico do plano | comparar FPGA × NumPy/float64 em cada operação | **atendido**: Comparador e janelas das operações; conv/FIR 0,5 LSB, IIR 0 LSB × modelo, FFT 8192 pontos 92,9 dB (`testa_blocos`) |
 | **RU-09** | Os **limites do hardware ficam escondidos**: sinal maior que 1024 amostras, formato Q, escala | objetivo (c) | mandar sinal de N > 1024 e ver o resultado inteiro | **atendido**: FFT de 1024·M em quatro passos, convolução, FIR e IIR por blocos (`blocos.py`) |
-| **RU-10** | Uma falha **diz a causa e o que fazer**, em vez de travar ou dar zeros | sintoma mais confuso da linha de base: servidor antes da FPGA passa 2 testes e falha 2 | provocar as falhas conhecidas | **parcial**: `morphe_ping` traduz os 4 testes; `morphe-up.sh` e o app dizem placa sem bitstream, licença presa por outra conta, chave SSH faltando, bitstream de outra versão. Sem levantamento sistemático das mensagens |
+| **RU-10** | Uma falha **diz a causa e o que fazer**, em vez de travar ou dar zeros | sintoma mais confuso da linha de base: servidor antes da FPGA passa 2 testes e falha 2 | provocar as falhas conhecidas | **parcial**, levantado em 08/12: 7 falhas provocadas na placa 1. Apontam a causa: chave SSH ausente, duas operações na mesma placa, IP sem placa (`morphe-up.sh`), lista sem placa válida (o app se recupera sozinho). **Não** apontam: servidor parado (só lista hipóteses), porta errada ("desligada, fora da rede"), bitstream de outra versão com o servidor da completa ("CONV: timeout"), "placa em uso" falso do próprio PC. Tabela no `MANUAL-DE-USO.md`, seção 5 |
 | **RU-11** | Duas pessoas na mesma placa **não quebram** uma à outra | turma com ~5 placas | clientes simultâneos na mesma placa | **atendido** 22/09: 6 clientes, 0 falhas, latência 5,1× (`GERENCIAMENTO-PLACAS.md`); o 7º só atrasa |
 | **RU-12** | O aplicativo **mostra a placa livre** e escolhe a menos usada | objetivo (d) | duas placas, uma ocupada | **atendido** 28/09 (porta de estado) |
 | **RU-13** | Alocação de placa por sessão e **bloqueio de uso simultâneo** | objetivo (d), v1.4 | — | **encerrado** 29/10: com uma placa por PC e a placa livre visível no app, o problema deixou de existir (`DECISOES.md`) |
 | **RU-14** | Interface com **fluxo único**: sinal → operação → executar → resultado ao lado da referência | objetivo (e), v1.6 | uso pelo supervisor | **atendido** 22/09: interface aprovada pelo Prof. Sanca; encerra v1.3 e v1.6 |
-| **RU-15** | **Instalar o aplicativo** num PC em poucos passos, e **atualizar todos** de uma vez | cenário A (40 passos); 8 PCs | contar o cenário A; rodar a atualização | **parcial**: `instala-morphe.sh` (um comando por PC) e `atualizar-lab.sh` (todos por SSH, usado em 28/10); **cenário A ainda não remedido** |
+| **RU-15** | **Instalar o aplicativo** num PC em poucos passos, e **atualizar todos** de uma vez | cenário A (40 passos); 8 PCs | contar o cenário A; rodar a atualização | **atendido**: `instala-morphe.sh` (um comando por PC) e `atualizar-lab.sh` (todos por SSH); cenário A **40 → 8 passos** (6 com o Quartus já instalado), contado em 08/12 pelo procedimento documentado |
 | **RU-16** | **Pôr uma placa nova** em serviço: gravar o cartão e declará-la | v1.5 | gravar um cartão e ligar | **parcial**: procedimento em `NOVA-PLACA.md` e no guia `nova-placa` (placa 3 em serviço em 22/10); falta a **imagem de cartão** com servidor e autostart |
-| **RU-17** | **Roteiros de prática** que levam o aluno do sinal à comparação | objetivo (h) | aluno segue o roteiro sem ajuda | **parcial**: roteiros de **módulo** prontos (somador na adc-fft, convolução); roteiros de **operação** (ADC, FFT, filtros) pendentes |
-| **RU-18** | **Manual de uso** e documentação para quem for manter | objetivo (h) | — | **parcial**: manual da completa (LaTeX, 72 p. em 19/10), `como-funciona.pdf` (adc-fft, 13 p.), guias de instalação e de placa nova; falta pôr o manual em dia (`atualizar-lab.sh`, fase e stem do analisador, app gravando a FPGA) |
+| **RU-17** | **Roteiros de prática** que levam o aluno do sinal à comparação | objetivo (h) | aluno segue o roteiro sem ajuda | **atendido** 09/12: roteiros de **módulo** (somador, convolução) e de **operação** em `docs/roteiros/` (1 FFT, 2 ADC, 3 filtros), com prints da coleta; ainda não aplicados a uma turma |
+| **RU-18** | **Manual de uso** e documentação para quem for manter | objetivo (h) | — | **atendido em parte**: `MANUAL-DE-USO.md` (09/12, para alunos e monitores, com os problemas comuns), manual do sistema (LaTeX, 72 p.), `como-funciona.pdf` (adc-fft); o PDF do manual do sistema é de 22/10 e precisa ser recompilado (Overleaf) |
 | **RU-19** | Material de aluno **sem simulação nem testbench** | decisão de 29/10 | — | **atendido** 29/10 (adc-fft e roteiro do somador) |
 
 ## 4. Requisitos de recursos
@@ -125,12 +125,10 @@ causou.
 
 ## 6. O que falta verificar
 
-1. **Cenário A** (primeira vez): remedir pela regra da linha de base. O B foi remedido
-   (14/09: 3 passos; 29/10: 2) e o C também (09/11: 4 → 2).
-2. **RU-15 e RU-16**: a imagem de cartão (v1.5) e a contagem do cenário A.
-3. **RU-17 e RU-18**: roteiros de operação (ADC e FFT primeiro) e manual em dia.
-4. **RU-10**: listar as mensagens de falha e conferir cada uma contra a causa.
-5. **RR-11**: o ponto de rede do LABPS-47721, onde o broadcast não volta.
+Estado em 09/12/2026, fim do estágio:
 
-Esses itens alimentam o relatório de comparação antes × depois (objetivo f) e o
-relatório final.
+1. **RU-16**: a imagem de cartão SD com servidor e autostart (v1.5) não foi feita.
+2. **RU-10**: corrigir as quatro mensagens que não apontam a causa (seção 3).
+3. **RU-18**: recompilar o PDF do manual do sistema.
+4. **RR-02 e RR-11**: o MAC de fábrica da placa 1 e o ponto de rede do LABPS-47721.
+5. **RU-17**: aplicar os roteiros de operação a uma turma.

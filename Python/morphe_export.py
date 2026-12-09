@@ -230,6 +230,10 @@ class SvgExporter:
             v = w.cget(opt)
         except tk.TclError:
             return default
+        # No Tk 8.6 algumas opcoes (wraplength, por exemplo) voltam como
+        # _tkinter.Tcl_Obj, que int() e float() nao aceitam: vira texto.
+        if type(v).__name__ == "Tcl_Obj":
+            v = str(v)
         return v if v not in ("", None) else default
 
     def text_of(self, w: tk.Misc) -> str:
